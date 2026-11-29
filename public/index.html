@@ -192,12 +192,6 @@ main{min-width:0;padding:18px 22px 28px}.topbar{display:flex;align-items:center;
 #homeCharsPanel .dash-chars .ch-master{display:inline-grid;place-items:center;width:15px;height:15px;flex:none;
   border-radius:50%;background:#d82d91;color:#fff;margin-left:2px}
 #homeCharsPanel .dash-chars .ch-master svg{width:9px;height:9px;fill:currentColor;stroke:none}
-/* Tombol "Tambah Karakter" — ringkas, di bawah daftar kontak. */
-#homeCharsPanel .ch-add{flex:none;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;
-  width:100%;padding:7px 10px;border:1px dashed #74436c;border-radius:10px;background:transparent;
-  color:#ff72c5;font:inherit;font-size:11px;cursor:pointer;transition:background .2s,box-shadow .2s,border-color .2s}
-#homeCharsPanel .ch-add:hover{background:#160f20;border-color:#a9b8cd;box-shadow:0 0 0 3px #f044a814}
-#homeCharsPanel .ch-add svg{width:13px;height:13px;stroke-width:2}
 .asset{overflow:hidden}.asset img{width:100%;height:112px;object-fit:cover;display:block}.asset div{padding:9px}.asset b{font-size:11px;display:block}.asset small{color:var(--muted);font-size:9px}
 .character{padding:12px}.character-row{display:flex;align-items:center;gap:11px}.character img{width:52px;height:52px;border-radius:10px;object-fit:cover}.character b{font-size:12px}.character small{display:block;color:var(--muted);font-size:10px}.add-character{margin-top:12px;border:1px dashed #74436c;border-radius:11px;padding:13px;text-align:center;color:#ff72c5;background:#160f20}.add-character strong{display:block;font-size:23px;font-weight:400}
 .panel{padding:15px}.page-view > .panel + .panel{margin-top:16px}.chat{height:200px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 100%,#311738 0,transparent 55%),linear-gradient(130deg,#101b2c,#0a1220)}.chat h3{margin:0 0 7px;font-size:15px}.online{font-size:10px;color:#ff9bdc}
@@ -2292,7 +2286,7 @@ button:focus-visible{outline:2px solid #f044a880;outline-offset:2px}
        awal: .media-row vertical 142px & horizontal 244px. -->
   <div class="home-top">
   <section id="homeProdPanel"><div class="section-head"><h2><i data-icon="briefcase"></i> Portfolio</h2><button class="link" data-page="Portfolio">Lihat Semua <span data-icon="arrow-right"></span></button></div><div class="sc-row portfolio" id="homePortfolio"><div class="empty-state">Memuat portfolio…</div></div></section>
-  <section id="homeCharsPanel"><div class="section-head"><h2><span data-icon="users"></span> Karakter Tersedia</h2><button class="link" data-page="Karakter Publik">Lihat Semua <span data-icon="arrow-right"></span></button></div><div class="character"><div class="dash-chars" id="homeChars"><div class="empty-state">Memuat karakter…</div></div><button type="button" class="ch-add" id="homeCharsAdd"><span data-icon="plus"></span>Tambah Karakter</button></div></section>
+  <section id="homeCharsPanel"><div class="section-head"><h2><span data-icon="users"></span> Karakter Tersedia</h2><button class="link" data-page="Karakter Publik">Lihat Semua <span data-icon="arrow-right"></span></button></div><div class="character"><div class="dash-chars" id="homeChars"><div class="empty-state">Memuat karakter…</div></div></div></section>
   </div>
   <section>
  <p class="row-label heading"><span>KONTEN TERBARU</span><span class="rl-line" aria-hidden="true"></span><button type="button" class="link" onclick="toast('Menampilkan semua proyek demo')">Lihat Semua <span data-icon="arrow-right"></span></button></p>
@@ -2479,7 +2473,6 @@ window.sherlyRefreshKeyStatus=async function(){
   set(has?'ok':'idle',has?'API Key Aktif':'AI Default');
  }catch{set('idle','Status tidak diketahui');}
 };
-document.getElementById('homeCharsAdd')?.addEventListener('click',()=>{ if(!sessionToken){window.__sherlyGoAfterLogin='Karakter';window.sherlyOpenLogin?.();return;} go('Karakter'); setTimeout(()=>{ try{ showCharacterModal(); }catch(e){ toast('Buka halaman Karakter untuk menambah karakter.'); } },140); });
 window.sherlyApplyRole=()=>{const role=!sessionToken?'visitor':(window.sherlyUser?.role||'guest');const admin=role==='admin';document.querySelectorAll('.nav button,.side-nav-btn,.mobile-tabbar button').forEach(b=>b.classList.toggle('role-hidden',ADMIN_ONLY_PAGES.includes(b.dataset.page)&&!admin));document.querySelectorAll('.guest-only').forEach(el=>el.classList.toggle('role-hidden',admin||!sessionToken));document.querySelectorAll('.mobile-tabbar [data-page="Persona"]').forEach(b=>b.classList.toggle('role-hidden',Boolean(sessionToken)));document.querySelectorAll('.nav [data-page="Karakter Publik"]').forEach(b=>b.classList.toggle('role-hidden',admin));document.querySelectorAll('.dream,.dream-area,.key-status').forEach(el=>el.classList.toggle('role-hidden',admin));document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('role-hidden',!admin));document.querySelectorAll('.client-only').forEach(el=>el.classList.toggle('role-hidden',admin||!sessionToken));if(!admin&&ADMIN_ONLY_PAGES.includes(currentPage))go('Beranda');if((admin||!sessionToken)&&currentPage==='Pengaturan Saya')go('Beranda');const __sspc=document.getElementById('ssProviderCustom');if(__sspc){__sspc.hidden=admin||!sessionToken;if(__sspc.hidden&&__sspc.selected)document.getElementById('ssProvider').value='auto';}window.sherlyApplyTierProfile?.();try{window.sherlyRefreshKeyStatus?.()}catch{};};
 window.sherlyApplyRole();
 const api=async(url,options={})=>{const headers={...(options.headers||{})};const token=await window.sherlyGetAccessToken();if(token)headers.Authorization='Bearer '+token;let res=await fetch(url,{...options,headers});let data=await res.json().catch(()=>({}));if(res.status===401){const next=await refreshStoredSession();if(next?.access_token){headers.Authorization='Bearer '+next.access_token;res=await fetch(url,{...options,headers});data=await res.json().catch(()=>({}));}}if(!res.ok)throw new Error(data.error||'Request gagal ('+res.status+')');return data};

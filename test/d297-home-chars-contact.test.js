@@ -106,6 +106,7 @@ async function renderHome(w, h) {
         overflowY: cs ? cs.overflowY : '',
         canScroll: wrap ? wrap.scrollHeight > wrap.clientHeight : false,
         hasAddButton: !!q('#homeCharsAdd'),
+        addButtonCount: all('#homeCharsPanel .dash-chars button, #homeCharsPanel .ch-add').length,
         addButtonLabel: (q('#homeCharsAdd')?.textContent || '').trim(),
       };
     });
@@ -143,10 +144,19 @@ test('D-297: teks kepanjangan dipotong "..." (ellipsis)', async (t) => {
   assert.equal(info.roleEllipsis, 'ellipsis', 'profesi panjang harus dipotong ...');
 });
 
-test('D-297: daftar karakter bisa scroll & ada tombol Tambah Karakter', async (t) => {
+test('D-297: daftar karakter bisa scroll vertikal', async (t) => {
   if (!puppeteer || !chromium) return t.skip(SKIP);
   const info = await renderHome(1352, 768);
   assert.equal(info.overflowY, 'auto', 'daftar karakter harus bisa scroll vertikal');
-  assert.ok(info.hasAddButton, 'harus ada tombol Tambah Karakter');
-  assert.ok(/Tambah Karakter/i.test(info.addButtonLabel), 'label tombol harus "Tambah Karakter"');
+});
+
+test('D-301: Beranda (halaman publik) TIDAK punya tombol Tambah Karakter', async (t) => {
+  if (!puppeteer || !chromium) return t.skip(SKIP);
+  const info = await renderHome(1352, 768);
+  // Beranda dilihat publik -> tidak boleh ada aksi admin (tambah karakter).
+  assert.equal(info.hasAddButton, false, 'Beranda tidak boleh punya tombol Tambah Karakter');
+  // Hanya tombol "Lihat Semua" yang boleh ada di panel Beranda.
+  assert.equal(info.addButtonCount, 0, 'tidak boleh ada tombol aksi di dalam daftar karakter');
+  // Daftar karakter tetap bisa dibuka & diklik -> menuju "Karakter Publik".
+  assert.equal(info.rowCount, 4, 'daftar karakter tetap tampil');
 });
